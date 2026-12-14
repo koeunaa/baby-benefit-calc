@@ -152,7 +152,7 @@ input,select,button,.undo,.sg,.tbl{border-radius:4px}
 .tc,.tv,.tp{font-weight:500}
 .tc{color:#047857}.tv{color:#b45309}.tp{color:var(--muted-fg)}
 .tbl :is(th,td).sep{border-left:2px solid var(--border-strong)}
-thead th.cc{color:#047857}thead th.cv{color:#b45309}thead th.cm{color:#b91c1c}
+td.hus{color:#b91c1c}thead th.cc{color:#047857}thead th.cv{color:#b45309}thead th.cm{color:#b91c1c}
 button:active{transform:none}
 .actions button{box-shadow:none}
 details summary{display:list-item;min-height:0;padding:var(--s2) 0;margin:0}
@@ -420,7 +420,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
     <div class="gcard">
       <div class="gtitle">아이맞이지원금 · 아동기본수당 · 가정보육 가산금 <span class="tp">예정</span></div>
       <dl><dt>지급</dt><dd>보건복지부 · 시·군·구청 (예정)</dd><dt>신청</dt><dd>신청 절차 미공고</dd><dt>기한</dt><dd><b>시행 공고 후</b></dd></dl>
-      <ul><li><b>2027.1.1 이후 출생아부터 적용</b> (2026.12.2 국회 예산 확정 때 1~6월생까지 확대)</li><li>지급은 2027.7월 시작 · 1~6월생은 6월까지 기존 제도로 받고, 7월에 이미 받은 금액을 뺀 차액을 받음</li><li>아동수당법 개정 등 법령 정비 진행 중 · 세부 기준은 개정 결과와 사업 공고에 따라 달라질 수 있음</li></ul>
+      <ul><li><b>2027.1.1 이후 출생아부터 적용</b> (2026.12.2 국회 예산 확정 때 1~6월생까지 확대)</li><li>지급은 2027.7월 시작 · 1~6월생은 6월까지 기존 제도로 받고, 7월에 이미 받은 금액을 빼고 소급적용</li><li>아동수당법 개정 등 법령 정비 진행 중 · 세부 기준은 개정 결과와 사업 공고에 따라 달라질 수 있음</li></ul>
     </div>
   </div>
   <h3 class="ghead">지역 <small id="gLocalSub">시·도 · 시·군·구 자체 지원</small></h3>
@@ -521,17 +521,25 @@ function a11yTables(){document.querySelectorAll('table[data-cap]').forEach(t=>{
 // 오류가 난 입력칸 표시
 function markInvalid(id){['dob','qs','qe'].forEach(k=>$(k).removeAttribute('aria-invalid'));if(id)$(id).setAttribute('aria-invalid','true');}
 function periods(kind){const ss=[...document.querySelectorAll('.'+kind+'-s')],es=[...document.querySelectorAll('.'+kind+'-e')];const out=[];
-  ss.forEach((el,i)=>{if(el.value&&es[i].value){const a=d0(el.value),b=d0(es[i].value);if(b>=a)out.push([a,b]);}});return out.sort((x,y)=>x[0]-y[0]);}
+  ss.forEach((el,i)=>{if(el.value&&es[i].value){const a=d0(el.value),b=d0(es[i].value);if(b>a)out.push([a,b]);}});return out.sort((x,y)=>x[0]-y[0]);}
 
 function calc(){
   $('err').textContent='';
   $('err2').textContent='';markInvalid();
+  const palCut=$('leaveYn').value==='0'?[]:limitPal(num('hm')>=3?18:12);
+  // 휴가·휴직 종료일은 시작일 다음 날부터만 선택 가능, 같거나 앞이면 표시하고 계산에서 제외
+  {const bad=[];['mat','pal'].forEach(k=>{const ss=[...document.querySelectorAll('.'+k+'-s')],es=[...document.querySelectorAll('.'+k+'-e')];
+    ss.forEach((sEl,i)=>{const e=es[i];e.removeAttribute('aria-invalid');if(!sEl.value){if(k==='mat')e.removeAttribute('min');return;}
+      const a=d0(sEl.value);if(k==='mat')e.min=isoD(new Date(a.getFullYear(),a.getMonth(),a.getDate()+1));
+      if(e.value&&d0(e.value)<=a){e.setAttribute('aria-invalid','true');bad.push((k==='mat'?'출산휴가 ':'육아휴직 ')+(i+1)+'번째');}});});
+   if(bad.length)$('err').textContent=`${bad.join(', ')} 기간의 종료일이 시작일과 같거나 앞이에요. 종료일은 시작일보다 뒤 날짜로 골라 주세요 (이 기간은 계산에서 빠져요).`;}
   const dob=d0($('dob').value);if(isNaN(dob)){markInvalid('dob');$('err2').textContent='출생예정일을 입력해 주세요. 예정일을 모르면 대략적인 날짜를 넣어도 돼요.';return;}
   if(!$('qs').value){markInvalid('qs');$('err2').textContent='조회 시작일을 입력하세요.';return;}
   const qs=d0($('qs').value);
   if(!$('qe').value){markInvalid('qe');$('err2').textContent='조회 종료일을 입력하세요.';return;}
   const qe=d0($('qe').value);
-  if(qe<qs){markInvalid('qe');$('err2').textContent='조회 종료일이 시작일보다 앞이에요. 종료일을 시작일 이후로 바꿔 주세요.';return;}
+  $('qe').min=isoD(new Date(qs.getFullYear(),qs.getMonth(),qs.getDate()+1));
+  if(qe<=qs){markInvalid('qe');$('err2').textContent='조회 종료일은 시작일보다 뒤 날짜여야 해요. 종료일을 바꿔 주세요.';return;}
   const ord=num('ord'),leaveYn=num('leaveYn'),pay=num('pay');
   const useDc=$('home').value==='0'&&$('dc').value;const dc=useDc?d0($('dc').value):null;
   if($('home').value==='0'&&!$('dc').value){$('err').textContent='어린이집 입소 예정일을 입력하세요.';}
@@ -603,6 +611,9 @@ function calc(){
     +(hPeriods.length?` · 남편 휴직 ${ymd(hPeriods[0][0])} ~ ${ymd(hPeriods[0][1])}`:'')
     +(on66?`<br><b>6+6 부모육아휴직제 적용</b>: 남편이 6개월 이상 사용 → 부부 각자 첫 6개월 상한 ${caps66.map(v=>won(v)).join(' · ')} (통상임금 100%)`:'')
     +(hM.length?`<br><b>남편 육아휴직급여</b> (월 통상임금 ${won(hpay)} 기준): ${hM.map(x=>x.mi+'개월째 '+won(x.amt)).join(' · ')} → 합계 <b>${won(hM.reduce((t,x)=>t+x.amt,0))}</b>`:'');
+  {const es=[...document.querySelectorAll(".pal-e")].filter(e=>e.max);const lastMax=es.length?es[es.length-1].max:"";
+   if(lastMax)$("maxInfo").innerHTML+=`<br>달력에서 육아휴직 종료일은 <b>${lastMax.replace(/-/g,".")}</b>까지만 고를 수 있어요 (최대 ${myMax}개월 기준)`;
+   if(palCut.length)$("maxInfo").innerHTML+=` <span class="bad">· 최대 기간을 넘어서 ${palCut.join("·")}번째 육아휴직 종료일을 줄였어요</span>`;}
   syncTotalSel(myMax);
   const inRow=(d,k)=>d>=pStart(dob,k)&&d<=pEnd(dob,k)&&d>=qs&&d<=qe;
 
@@ -618,7 +629,7 @@ function calc(){
   // 지급 형태: C=현금(통장 입금), V=상품권·바우처
   const head=['기간 (출생일 기준)','아이','구분','출산휴가급여','육아휴직급여','남편 육아휴직급여','첫만남이용권','부모급여','아동수당','소급 정산','아이맞이지원금','아동기본수당','아동기본수당','가정보육가산금','지자체 지원','지자체 지원','현금 합계','상품권 합계','월 합계'];
   const TYPE=[,,,'C','C','C','V','C','C','C','C','C','V','C','C','V','S','S','S'];
-  const rows=[];const tot=new Array(head.length).fill(0);
+  const rows=[],kinds=[];const tot=new Array(head.length).fill(0);
   for(let k=minK;k<=maxK;k++){
     const ps=pStart(dob,k),pe=pEnd(dob,k);const age=k;
     const matPay=matM.filter(x=>inRow(x.ms,k)).reduce((s,x)=>s+x.amt,0),palPay=palM.filter(x=>inRow(x.ms,k)).reduce((s,x)=>s+x.amt,0),hPay=hM.filter(x=>inRow(x.ms,k)).reduce((s,x)=>s+x.amt,0);let status=[];
@@ -628,34 +639,36 @@ function calc(){
       hPeriods.forEach(p=>{if(cur>=p[0]&&cur<=p[1]&&!status.includes('남편휴직'))status.push('남편휴직');});
     }
     let first=0,p=0,ch=0,st=0,w=0,b=0,h=0,locC=0,locV=0,kind='';
+    // 육아휴직·남편휴직은 이 행에 급여가 들어간 휴직 월 번호를 붙임 (예: 육아휴직1, 남편휴직1)
+    [['육아휴직',palM],['남편휴직',hM]].forEach(([t,M])=>{const n=M.filter(x=>inRow(x.ms,k)).map(x=>x.mi);const j=status.indexOf(t);if(j>=0&&n.length)status[j]=t+n.join(',');});
     if(age>=0&&inDc(k))status.push('어린이집');
     if(age>=0){
       const isOld=(!newFromBirth&&k<startK)||(!retroOK&&!newFromBirth);
       if(isOld){kind='기존';if(age===0)first=S.first;p=oldP(k);ch=S.ch;}
       else{kind='개편';b=S.basic;h=newH(k);if(instK.includes(k)&&(newFromBirth||k>=startK))w=q;if(k===startK&&preMonths>0&&settle>0){st=settle;kind='소급지급';}
-        if(w>0&&deficit>0&&k>=startK){const d=Math.min(w,deficit);deficit-=d;st-=d;dedLog.push({k,d,date:pStart(dob,k)});kind='아이맞이 차감';}}
+        if(w>0&&deficit>0&&k>=startK){const d=Math.min(w,deficit);deficit-=d;st-=d;dedLog.push({k,d,date:pStart(dob,k)});kind='소급적용';}}
       locList.forEach(x=>{if(x.k===k){if(x.t==='V')locV+=x.v;else locC+=x.v;}});
     }
     const cash=matPay+palPay+hPay+p+ch+st+w+b/2+h+locC,vou=first+b/2+locV,sum=cash+vou;
     // 출생 전 첫 행은 실제 휴가·휴직 시작일부터 표시
     const shown=(k===minK&&qs>ps)?qs:ps,shownE=(k===maxK&&qe<pe)?qe:pe;
-    const r=[ymd(shown)+' ~ '+ymd(shownE),age<0?'출생 전':(age<12?'0세 ':age<24?'1세 ':'2세 ')+age+'개월',[...status,kind].filter(Boolean).join('·'),matPay,palPay,hPay,first,p,ch,st,w,b/2,b/2,h,locC,locV,cash,vou,sum];
-    rows.push(r);for(let i=3;i<head.length;i++)tot[i]+=r[i];
+    const r=[ymd(shown)+' ~ '+ymd(shownE),age<0?'출생 전':(age<12?'0세 ':age<24?'1세 ':'2세 ')+age+'개월',[...status,kind==='기존'||kind==='개편'?'':kind].filter(Boolean).join('·'),matPay,palPay,hPay,first,p,ch,st,w,b/2,b/2,h,locC,locV,cash,vou,sum];
+    rows.push(r);kinds.push(kind);for(let i=3;i<head.length;i++)tot[i]+=r[i];
   }
   lastHead=head.map((h,i)=>TYPE[i]==='C'?h+'(현금)':TYPE[i]==='V'?h+'(상품권·바우처)':h);lastRows=rows.concat([['합계','','',...tot.slice(3)]]);
   const tLbl={C:'<span class="tc">현금</span>',V:'<span class="tv">상품권·바우처</span>',S:''};
   // 조회 기간 내내 0원인 항목 열은 화면에서 숨김 (CSV에는 전체 포함)
   const vis=head.map((_,i)=>i<3||TYPE[i]==='S'||rows.some(r=>r[i]));const V=a=>a.filter((_,i)=>vis[i]);
-  const s0=TYPE.indexOf('S'),xc=i=>(i===s0?' sep cc':i===s0+1?' cv':i===s0+2?' cm':'');
+  const s0=TYPE.indexOf('S'),hI=head.indexOf('남편 육아휴직급여'),xc=i=>(i===s0?' sep cc':i===s0+1?' cv':i===s0+2?' cm':i===hI?' hus':'');
   $('out').innerHTML='<thead><tr>'+V(head.map((h,i)=>`<th class="${xc(i)}">${h}</th>`)).join('')+'</tr><tr class="type">'+V(head.map((h,i)=>`<th class="${xc(i)}">${TYPE[i]?tLbl[TYPE[i]]:''}</th>`)).join('')+'</tr></thead><tbody>'
-    +rows.map(r=>`<tr class="${r[2].includes('소급')||r[2].includes('차감')?'settle':r[2].includes('기존')?'old':''}">${V(r.map((c,i)=>`<td class="${TYPE[i]==='S'?'sumc':''}${xc(i)}">${i<3?c:fmt(c)}</td>`)).join('')}</tr>`).join('')
+    +rows.map((r,ri)=>`<tr class="${r[2].includes('소급')||r[2].includes('차감')?'settle':kinds[ri]==='기존'?'old':''}">${V(r.map((c,i)=>`<td class="${TYPE[i]==='S'?'sumc':''}${xc(i)}">${i<3?c:fmt(c)}</td>`)).join('')}</tr>`).join('')
     +`<tr class="total"><td>합계</td><td></td><td></td>${V(tot.map((v,i)=>i<3?null:`<td class="${xc(i)}">${fmt(v)||0}</td>`)).slice(3).join('')}</tr></tbody>`;
   // 모바일: 한 달 = 카드 한 장 (0원 항목은 생략)
   const tSm={C:'<i class="tc">현금</i>',V:'<i class="tv">상품권·바우처</i>'};
   const shortP=p=>{const[a,b]=p.split(' ~ ');return b&&a.slice(0,5)===b.slice(0,5)?a+' ~ '+b.slice(5):p;};
-  const mItems=r=>r.map((v,i)=>i>=3&&i<s0&&v?`<li><span>${head[i]} ${tSm[TYPE[i]]||''}</span><span class="${v<0?'bad':''}">${fmt(v)}</span></li>`:'').join('');
+  const mItems=r=>r.map((v,i)=>i>=3&&i<s0&&v?`<li><span>${head[i]} ${tSm[TYPE[i]]||''}</span><span class="${v<0||i===hI?'bad':''}">${fmt(v)}</span></li>`:'').join('');
   const mFoot=(c,v)=>v?`<p class="mfoot">현금 ${fmt(c)||0} · 상품권·바우처 ${fmt(v)}</p>`:'';
-  $('outCards').innerHTML=rows.map(r=>{const cls=r[2].includes('소급')||r[2].includes('차감')?'settle':r[2].includes('기존')?'old':'';const it=mItems(r);
+  $('outCards').innerHTML=rows.map((r,ri)=>{const cls=r[2].includes('소급')||r[2].includes('차감')?'settle':kinds[ri]==='기존'?'old':'';const it=mItems(r);
     return `<article class="mc ${cls}"><header><div><b>${shortP(r[0])}</b><span>${[r[1].trim(),r[2]].filter(Boolean).join(' · ')}</span></div><strong>${fmt(r[s0+2])||0}<small>원</small></strong></header>${it?`<ul>${it}</ul>`:'<p class="mnone">받는 돈 없음</p>'}${mFoot(r[s0],r[s0+1])}</article>`;}).join('')
     +`<article class="mc total"><header><div><b>조회 기간 합계</b><span>${rows.length}개월</span></div><strong>${fmt(tot[s0+2])||0}<small>원</small></strong></header><ul>${mItems(tot)}</ul>${mFoot(tot[s0],tot[s0+1])}</article>`;
 
@@ -762,7 +775,8 @@ async function exportXlsx(btn){if(!lastRows.length)calc();
         if(isTot){cell.fill=fill('FFE8ECF1');cell.font={name:'맑은 고딕',size:10,bold:true};}
         else if(kind.includes('소급')||kind.includes('차감'))cell.fill=fill('FFEAF1FB');
         else if(ci>sumFrom)cell.fill=fill('FFF8FAFC');
-        if(ci===nC)cell.font={...cell.font,bold:true};});});
+        if(ci===nC)cell.font={...cell.font,bold:true};
+        if(lastHead[ci-1].startsWith('남편 육아휴직급여')&&ri>1)cell.font={...cell.font,color:{argb:'FFB91C1C'}};});});
     // 열 너비: 한글은 2칸, 그 외 1칸으로 세어 가장 긴 글자에 맞춤
     const w=s=>[...String(s)].reduce((n,ch)=>n+(/[ㄱ-힝]/.test(ch)?2:1),0);
     ws.columns.forEach((col,ci)=>{let m=0;col.eachCell({includeEmpty:true},(cell,ri)=>{const v=cell.value;m=Math.max(m,ri===1?w(v):typeof v==='number'?w(v.toLocaleString('ko-KR')):w(v??''));});col.width=Math.min(Math.max(m+3,8),40);});
@@ -784,6 +798,18 @@ function syncTotalSel(max){const cur=$('myTotal').value;
   $('myTotal').innerHTML='<option value="">직접 입력 (위 기간 그대로)</option>'+Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1}개월${i+1===max?' (최대)':''}</option>`).join('');
   if(cur&&+cur<=max)$('myTotal').value=cur;}
 // 선택한 총 개월수에 맞게 마지막 육아휴직 기간의 종료일을 조정
+// 육아휴직 최대 사용 기간을 달력(종료일 max)에 걸기: 앞 기간에서 쓴 개월을 빼고 남은 만큼만 선택 가능
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const usedMonths=(a,b)=>{let j=0;while(new Date(addM(a,j+1)-DAY)<=b)j++;return j+(b>=addM(a,j)?(Math.round((b-addM(a,j))/DAY)+1)/Math.round((addM(a,j+1)-addM(a,j))/DAY):0);};
+const endAfter=(a,m)=>{const whole=Math.floor(m+1e-9),frac=m-whole;if(frac<0.01)return new Date(addM(a,whole)-DAY);const st=addM(a,whole);return new Date(st.getFullYear(),st.getMonth(),st.getDate()+Math.round(frac*Math.round((addM(a,whole+1)-st)/DAY))-1);};
+function limitPal(max){const ss=[...document.querySelectorAll('.pal-s')],es=[...document.querySelectorAll('.pal-e')];let used=0;const cut=[];
+  ss.forEach((s,i)=>{const e=es[i];e.removeAttribute('max');if(!s.value){e.removeAttribute('min');return;}
+    const a=d0(s.value);e.min=isoD(new Date(a.getFullYear(),a.getMonth(),a.getDate()+1));const remain=max-used;
+    if(remain<=0.01){e.max=e.min;if(e.value){cut.push(i+1);e.value='';}return;}
+    const lim=endAfter(a,remain);e.max=isoD(lim);
+    if(e.value&&d0(e.value)>lim){e.value=e.max;cut.push(i+1);}
+    if(e.value)used+=usedMonths(a,d0(e.value));});
+  return cut;}
 function applyTotal(){const n=+$('myTotal').value;if(!n)return;
   const ss=[...document.querySelectorAll('.pal-s')],es=[...document.querySelectorAll('.pal-e')];
   if(!ss.length){addRow('pal');return applyTotal();}
