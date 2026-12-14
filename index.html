@@ -66,7 +66,7 @@ button.sm::after{content:"";position:absolute;inset:-4px 0}
 .sched .num{text-align:right}
 .schednote{font-size:12.5px;margin:var(--s2) 0 0}
 .summ dd{margin:0;color:var(--fg);line-height:1.6}
-@media (max-width:560px){.summ{grid-template-columns:1fr;gap:2px}.summ dd{margin-bottom:8px}}
+@media (max-width:560px){.summ{grid-template-columns:1fr;gap:2px}.summ dd{margin-bottom:10px}.summ dt:not(:first-of-type){border-top:1px dashed var(--border);padding-top:10px}}
 .callout{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--info-bg);color:var(--info-fg);font-size:14px;line-height:1.65;font-variant-numeric:tabular-nums}
 .folds{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid var(--border);display:grid;gap:var(--s1)}
 .folds details[open]{padding-bottom:var(--s3)}
@@ -144,7 +144,7 @@ details[open]>summary{margin-bottom:var(--s2)}
 #cmpTbl td{white-space:normal;vertical-align:top;line-height:1.6}
 
 /* ===== 담백한 스타일 (장식 제거) ===== */
-h1{font-size:24px;font-weight:700;letter-spacing:0}
+h1{font-size:24px;font-weight:700;letter-spacing:0;text-align:center}
 .card h2{font-size:18px;letter-spacing:0}
 .callout{background:#fafafa;border:1px solid var(--border);border-radius:4px;color:var(--fg-2)}
 .lawbox{background:none;border:1px solid var(--border);border-radius:4px}
@@ -157,6 +157,139 @@ button:active{transform:none}
 .actions button{box-shadow:none}
 details summary{display:list-item;min-height:0;padding:var(--s2) 0;margin:0}
 details summary::before{content:none}
+
+/* ===== 모바일 대응 ===== */
+/* iOS 사파리 date 입력칸이 width:100%를 무시하고 넘치는 문제 */
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+.grid>div,.row>div{min-width:0}
+.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+@media (max-width:720px){
+  /* iOS 입력 시 확대 방지: 16px 이상 */
+  input,select{font-size:16px}
+  .wrap{padding:var(--s4) var(--s3) calc(96px + env(safe-area-inset-bottom))}
+  h1{font-size:20px;margin-bottom:var(--s4)}
+  .card{padding:var(--s4);border-radius:10px;margin-bottom:var(--s3)}
+  .card h2{font-size:17px}
+  .card h3{margin-top:var(--s5);padding-top:var(--s4)}
+  .grid{grid-template-columns:1fr 1fr;gap:var(--s3)}
+  label{font-size:13px;margin-bottom:4px}
+  /* 휴가·휴직 기간 행: 시작/종료 2열 + 삭제 버튼은 오른쪽 위 */
+  .row{grid-template-columns:1fr 1fr;gap:var(--s2);position:relative;padding:var(--s3);border:1px solid var(--border);border-radius:4px;margin-bottom:var(--s2);background:#fcfcfd}
+  .row>button.sm{position:absolute;top:6px;right:6px;height:28px;padding:0 10px;font-size:12px}
+  .row input{padding:0 8px}
+  #matRows+button,#palRows+button{width:100%;height:40px;margin-top:var(--s1)}
+  .grid2{gap:var(--s5)}
+  /* 계산하기: 화면 하단 고정 바 */
+  .actions{position:fixed;left:0;right:0;bottom:0;margin:0;padding:var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom));background:rgba(248,250,252,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--border);pointer-events:auto}
+  .actions button.pri{width:100%;height:50px;font-size:17px}
+  /* 비교표: 행마다 카드로 쌓기 */
+  #cmpTbl,#cmpTbl tbody,#cmpTbl tr,#cmpTbl th,#cmpTbl td{display:block;width:100%}
+  #cmpTbl thead{display:none}
+  #cmpTbl tr{padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+  #cmpTbl tbody th{padding:0 0 var(--s2);border:0;font-weight:700;font-size:15px;text-align:left}
+  #cmpTbl td{padding:var(--s1) 0 var(--s2);border:0;text-align:left;font-size:14px}
+  #cmpTbl tbody th{padding-bottom:var(--s2);margin-bottom:var(--s2);border-bottom:1px dashed var(--border)!important}
+  #cmpTbl td:nth-child(3){margin-top:var(--s2);padding-top:var(--s3);border-top:1px dashed var(--border)!important}
+  #cmpTbl td:nth-child(2)::before,#cmpTbl td:nth-child(3)::before{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+  #cmpTbl td:nth-child(2)::before{content:attr(data-label);color:var(--muted-fg)}
+  #cmpTbl td:nth-child(3)::before{content:attr(data-label);color:var(--primary)}
+  #cmpTbl td[colspan]::before{content:none}
+  #cmpTbl tbody tr:hover :is(td,th){background:transparent}
+  .callout{font-size:13.5px;padding:var(--s3)}
+  /* 넓은 표는 가로 스크롤 유지, 글자만 조금 작게 */
+  table{font-size:13px}
+  th,td{padding:8px}
+  .tbl.scroll{max-height:70dvh}
+  .hrow{gap:var(--s2)}
+  .hrow button.sm{width:100%}
+  .ggrid{gap:var(--s2)}
+  .gcard{padding:var(--s3) var(--s4)}
+  .gcard dl{grid-template-columns:36px 1fr;font-size:13.5px}
+  .gcard ul{font-size:13px}
+  .lawlist li{flex-wrap:wrap}
+  .set{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .set label{white-space:normal}
+  .set6{grid-template-columns:repeat(3,1fr)}
+}
+/* 모바일: 제목 옆 보조문구는 아래 줄로, 작은 표는 가로 스크롤 없이 카드로 */
+@media (max-width:720px){
+  .card h2{flex-wrap:wrap;row-gap:2px}
+  .card h2 small{flex:1 1 100%;font-size:12.5px}
+  #results small:first-of-type{display:none}
+  #results #rangeLbl{flex-basis:100%}
+  #rangeLbl .dotsep{display:none}
+  .hrow{display:block}
+  .hrow h2{margin-bottom:var(--s3)}
+  .tbl:not(.scroll){overflow:visible;border:0;border-radius:0}
+  .tbl:not(.scroll) :is(table,tbody,tr,th,td){display:block;width:100%}
+  .tbl:not(.scroll) thead{display:none}
+  .tbl:not(.scroll) tr{border:1px solid var(--border);border-radius:6px;padding:var(--s3) var(--s4);margin-bottom:var(--s2);background:#fff}
+  .tbl:not(.scroll) :is(th,td){border:0;padding:3px 0;white-space:normal;text-align:right;background:transparent!important}
+  .tbl:not(.scroll) tbody th:first-child{text-align:left;font-weight:700;font-size:14px;padding-bottom:var(--s2);margin-bottom:var(--s1);border-bottom:1px dashed var(--border)}
+  .tbl:not(.scroll) td[data-label]{display:flex;justify-content:space-between;gap:var(--s3)}
+  .tbl:not(.scroll) td[data-label]::before{content:attr(data-label);color:var(--muted-fg);font-weight:500;text-align:left;flex:none}
+  .tbl:not(.scroll) tr.total{background:var(--muted-2);border:2px solid var(--border-strong)}
+  .tbl:not(.scroll) tr.settle{background:var(--info-bg)}
+  .tbl:not(.scroll) tbody th[colspan]:first-child{font-weight:400;font-size:13px;color:var(--muted-fg);border:0;margin:0;padding:0}
+  /* 휴직 월별 명세: 행이 많아서 카드 대신 촘촘한 2줄 목록 */
+  #leaveSch tr{display:grid;grid-template-columns:auto 1fr auto;column-gap:var(--s2);align-items:baseline;border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;padding:var(--s2) 2px;background:none}
+  #leaveSch :is(th,td){padding:0;margin:0;border:0;font-size:14px}
+  #leaveSch tbody th:first-child{grid-column:1;grid-row:1}
+  #leaveSch td{display:block}
+  #leaveSch td::before{content:none}
+  #leaveSch td:nth-child(2){grid-column:2;grid-row:1;text-align:left;color:var(--muted-fg)}
+  #leaveSch td:nth-child(3){grid-column:1/-1;grid-row:2;text-align:left;font-size:12.5px;color:var(--muted-fg)}
+  #leaveSch td:nth-child(4){grid-column:3;grid-row:1;font-weight:600}
+  #leaveSch tr.total{background:var(--muted-2);border:0;padding:var(--s2) var(--s2)}
+  /* 지자체 지급 일정 표: 가로 스크롤 없이 줄바꿈 */
+  .schedwrap{overflow:visible}
+  .sched table,.sched tbody,.sched tr,.sched th,.sched td{display:block;width:auto}
+  .sched thead{display:none}
+  .sched tbody{border:1px solid var(--border);border-radius:6px;padding:var(--s3) var(--s4);margin-top:var(--s2);background:#fff}
+  .sched tr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--border)}
+  .sched tbody tr:last-child{border-bottom:0;padding-bottom:0}
+  .sched tbody tr:hover :is(td,th){background:transparent}
+  .sched :is(th,td){border:0;padding:0;white-space:normal;min-width:0;font-size:14px}
+  .sched tbody th{order:0;flex:1 1 100%;font-size:15px;font-weight:700;padding-bottom:var(--s2);margin-bottom:var(--s1);border-bottom:1px dashed var(--border)}
+  .sched tbody th br{display:none}
+  .sched .lv .dot{display:none}
+  .sched .lv::after{content:" · "}
+  .sched tbody th .muted{display:block;font-size:12.5px;font-weight:500;margin-top:2px}
+  .sched td:nth-last-child(4){order:1;font-weight:600}
+  .sched td:nth-last-child(3){order:2;flex:1;color:var(--fg-2)}
+  .sched td:nth-last-child(1){order:3;text-align:right;font-weight:600}
+  .sched td:nth-last-child(2){order:4;flex:1 1 100%;font-size:12.5px;color:var(--muted-fg)}
+  #cmpTbl tr{border:1px solid var(--border);border-radius:6px;margin-bottom:var(--s2)}
+  #cmpTbl td{display:block}
+  #cmpTbl td::before{content:none}
+}
+/* 월별 수령액: PC는 표, 모바일은 카드 */
+.mcards{display:none}
+@media (max-width:720px){
+  #out{display:none}
+  .tbl.scroll:has(#out){display:none}
+  .mcards{display:grid;gap:var(--s2);font-variant-numeric:tabular-nums}
+  .mc{border:1px solid var(--border);border-radius:6px;padding:var(--s3) var(--s4);background:#fff}
+  .mc header{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3)}
+  .mc header div{display:grid;gap:2px;min-width:0}
+  .mc header b{font-size:14.5px}
+  .mc header span{font-size:12.5px;color:var(--muted-fg)}
+  .mc header strong{font-size:17px;font-weight:700;white-space:nowrap}
+  .mc header strong small{font-size:12px;font-weight:500;margin-left:1px}
+  .mc ul{list-style:none;margin:var(--s2) 0 0;padding:var(--s2) 0 0;border-top:1px dashed var(--border);display:grid;gap:4px;font-size:13.5px}
+  .mc li{display:flex;justify-content:space-between;gap:var(--s3)}
+  .mc li span:first-child{color:var(--fg-2)}
+  .mc li i{font-style:normal;font-size:11px;margin-left:2px}
+  .mc .mfoot,.mc .mnone{margin:var(--s2) 0 0;font-size:12px;color:var(--muted-fg)}
+  .mc.old{background:#fafbfc}
+  .mc.settle{background:var(--info-bg);border-color:#c9d9ef}
+  .mc.total{background:var(--muted-2);border:2px solid var(--border-strong)}
+  .mc.total header strong{font-size:19px}
+}
+@media (max-width:380px){
+  .grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -169,7 +302,7 @@ details summary::before{content:none}
   <div class="grid">
     <div><label>시·도</label><select id="sido"></select></div>
     <div><label>시·군·구</label><select id="sgg"></select></div>
-    <div><label>출생예정일</label><input type="date" id="dob" value="2027-05-23" required aria-describedby="err2"></div>
+    <div><label>출생예정일(출산일)</label><input type="date" id="dob" value="2027-05-23" required aria-describedby="err2"></div>
     <div><label>조회 시작일 (필수)</label><input type="date" id="qs" value="2027-03-09" required aria-describedby="err2"></div>
     <div><label>조회 종료일 (필수)</label><input type="date" id="qe" value="2029-03-08" required aria-describedby="err2"></div>
     <div><label>출생 순위</label><select id="ord"><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option></select></div>
@@ -237,9 +370,10 @@ details summary::before{content:none}
 <div class="card">
   <div class="hrow">
     <h2 id="results" tabindex="-1">월별 수령액 <small>(단위: 원)</small> <small id="rangeLbl"></small></h2>
-    <button type="button" class="sm" onclick="exportCsv()">엑셀(CSV)로 내보내기</button>
+    <button type="button" class="sm" onclick="exportXlsx(this)">엑셀로 내보내기</button>
   </div>
   <div class="tbl scroll" role="region" aria-label="월별 수령액 표" tabindex="0"><table id="out" data-cap="월별 수령액"></table></div>
+  <div id="outCards" class="mcards" aria-label="월별 수령액 카드"></div>
   <p class="note" id="note"></p>
   <p class="sr-only" id="announce" aria-live="polite"></p>
 </div>
@@ -380,6 +514,9 @@ function resetStd(){document.querySelectorAll('.set input').forEach(i=>{i.value=
 function a11yTables(){document.querySelectorAll('table[data-cap]').forEach(t=>{
   if(!t.querySelector('caption')&&t.innerHTML){const c=document.createElement('caption');c.className='sr-only';c.textContent=t.dataset.cap;t.prepend(c);}
   t.querySelectorAll('thead th').forEach(th=>th.scope='col');
+  // 모바일 카드형 표시용: 각 칸에 열 제목을 data-label로
+  const hs=[...(t.querySelector('thead tr')?.children||[])].map(th=>th.textContent.trim());
+  t.querySelectorAll('tbody tr').forEach(tr=>{let ci=0;[...tr.children].forEach(c=>{if(hs[ci])c.dataset.label=hs[ci];ci+=c.colSpan||1;});});
   t.querySelectorAll('tbody tr').forEach(tr=>{const f=tr.firstElementChild;if(f&&f.tagName==='TD'&&f.textContent){const th=document.createElement('th');th.scope='row';th.innerHTML=f.innerHTML;th.className=f.className;if(f.colSpan>1)th.colSpan=f.colSpan;f.replaceWith(th);}});});}
 // 오류가 난 입력칸 표시
 function markInvalid(id){['dob','qs','qe'].forEach(k=>$(k).removeAttribute('aria-invalid'));if(id)$(id).setAttribute('aria-invalid','true');}
@@ -419,7 +556,7 @@ function calc(){
   // 조회 기간이 걸치는 '출생일 기준 달'만 표시
   let minK=0;while(pStart(dob,minK)>qs)minK--;while(pEnd(dob,minK)<qs)minK++;
   let maxK=minK;while(pEnd(dob,maxK)<qe)maxK++;
-  $('rangeLbl').textContent=`· 조회 기간 ${ymd(qs)} ~ ${ymd(qe)}`;
+  $('rangeLbl').innerHTML=`<span class="dotsep">· </span>조회 기간 ${ymd(qs)} ~ ${ymd(qe)}`;
 
   const cbO=cbSch.map((v,i)=>[i*12,v*10000,'C']).filter(x=>x[1]>0);
   const L=LOCAL[sidoName]||{};
@@ -513,6 +650,14 @@ function calc(){
   $('out').innerHTML='<thead><tr>'+V(head.map((h,i)=>`<th class="${xc(i)}">${h}</th>`)).join('')+'</tr><tr class="type">'+V(head.map((h,i)=>`<th class="${xc(i)}">${TYPE[i]?tLbl[TYPE[i]]:''}</th>`)).join('')+'</tr></thead><tbody>'
     +rows.map(r=>`<tr class="${r[2].includes('소급')||r[2].includes('차감')?'settle':r[2].includes('기존')?'old':''}">${V(r.map((c,i)=>`<td class="${TYPE[i]==='S'?'sumc':''}${xc(i)}">${i<3?c:fmt(c)}</td>`)).join('')}</tr>`).join('')
     +`<tr class="total"><td>합계</td><td></td><td></td>${V(tot.map((v,i)=>i<3?null:`<td class="${xc(i)}">${fmt(v)||0}</td>`)).slice(3).join('')}</tr></tbody>`;
+  // 모바일: 한 달 = 카드 한 장 (0원 항목은 생략)
+  const tSm={C:'<i class="tc">현금</i>',V:'<i class="tv">상품권·바우처</i>'};
+  const shortP=p=>{const[a,b]=p.split(' ~ ');return b&&a.slice(0,5)===b.slice(0,5)?a+' ~ '+b.slice(5):p;};
+  const mItems=r=>r.map((v,i)=>i>=3&&i<s0&&v?`<li><span>${head[i]} ${tSm[TYPE[i]]||''}</span><span class="${v<0?'bad':''}">${fmt(v)}</span></li>`:'').join('');
+  const mFoot=(c,v)=>v?`<p class="mfoot">현금 ${fmt(c)||0} · 상품권·바우처 ${fmt(v)}</p>`:'';
+  $('outCards').innerHTML=rows.map(r=>{const cls=r[2].includes('소급')||r[2].includes('차감')?'settle':r[2].includes('기존')?'old':'';const it=mItems(r);
+    return `<article class="mc ${cls}"><header><div><b>${shortP(r[0])}</b><span>${[r[1].trim(),r[2]].filter(Boolean).join(' · ')}</span></div><strong>${fmt(r[s0+2])||0}<small>원</small></strong></header>${it?`<ul>${it}</ul>`:'<p class="mnone">받는 돈 없음</p>'}${mFoot(r[s0],r[s0+1])}</article>`;}).join('')
+    +`<article class="mc total"><header><div><b>조회 기간 합계</b><span>${rows.length}개월</span></div><strong>${fmt(tot[s0+2])||0}<small>원</small></strong></header><ul>${mItems(tot)}</ul>${mFoot(tot[s0],tot[s0+1])}</article>`;
 
   const ordTxt=ord===1?'첫째':ord===2?'둘째':'셋째 이상';
   $('cmpTbl').innerHTML=`<thead><tr><th style="text-align:left">구분</th><th style="text-align:left">현재 제도 (개편 전)</th><th style="text-align:left">개편 기준 (${sy}.${String(sm).padStart(2,'0')}.01 시행)</th></tr></thead><tbody>
@@ -564,12 +709,12 @@ function schedHtml(progs,oKey,dob,sgg){
     const runs=[];a.forEach(x=>{const r=runs[runs.length-1];if(r&&x[0]===r.m+r.n&&x[1]===r.w&&x[2]===r.t)r.n++;else runs.push({m:x[0],w:x[1],t:x[2],n:1});});
     let no=0;const tot=a.reduce((s,x)=>s+x[1],0);
     return runs.map((r,i)=>{const from=no+1;no+=r.n;
-      return `<tr>${i===0?`<th scope="rowgroup" rowspan="${runs.length}">${pg.n}<span class="muted">${pg.lv?` · ${pg.lv}`:''}<br>총 ${won(tot/10000)}</span></th>`:''}`
+      return `<tr>${i===0?`<th scope="rowgroup" rowspan="${runs.length}">${pg.n}<span class="muted">${pg.lv?`<span class="lv"><span class="dot"> · </span>${pg.lv}</span>`:''}<br>총 ${won(tot/10000)}</span></th>`:''}`
         +`<td>${r.n>1?`${from}~${no}회`:`${from}회`}</td>`
         +`<td>${r.n>1?`${lbl(r.m)}부터 매월`:lbl(r.m)}</td>`
         +`<td>${r.n>1?`${ymd(pStart(dob,r.m))} ~ ${ymd(pStart(dob,r.m+r.n-1))}`:ymd(pStart(dob,r.m))}</td>`
-        +`<td class="num">${r.n>1?'월 ':''}${won(r.w/10000)} ${tt(r.t)}</td></tr>`;}).join('');}).join('');
-  return body?`<details class="sched" open><summary>${sgg} 지자체 지급 일정</summary><div class="schedwrap"><table><thead><tr><th scope="col">지원금</th><th scope="col">회차</th><th scope="col">받는 시점</th><th scope="col">날짜</th><th scope="col" class="num">금액</th></tr></thead><tbody>${body}</tbody></table></div><p class="muted schednote">날짜는 출생예정일 기준 예상일이에요. 실제 지급일은 신청일·지자체 처리 일정에 따라 달라요.</p></details>`:'';
+        +`<td class="num">${r.n>1?'월 ':''}${won(r.w/10000)} ${tt(r.t)}</td></tr>`;}).join('');}).filter(Boolean).map(x=>`<tbody>${x}</tbody>`).join('');
+  return body?`<details class="sched" open><summary>${sgg} 지자체 지급 일정</summary><div class="schedwrap"><table><thead><tr><th scope="col">지원금</th><th scope="col">회차</th><th scope="col">받는 시점</th><th scope="col">날짜</th><th scope="col" class="num">금액</th></tr></thead>${body}</table></div><p class="muted schednote">날짜는 출생예정일 기준 예상일이에요. 실제 지급일은 신청일·지자체 처리 일정에 따라 달라요.</p></details>`:'';
 }
 function renderGuide(sido,sgg,isCb,progs=[],oKey='1'){
   $('gSgg').textContent=sgg;
@@ -596,6 +741,36 @@ function renderGuide(sido,sgg,isCb,progs=[],oKey='1'){
       <dl><dt>지급</dt><dd>${sido} · ${sgg}</dd><dt>신청</dt><dd>주소지 행정복지센터 · 정부24 행복출산 원스톱</dd></dl>
       <ul><li>확인된 출산지원금이 없어 월별 표에는 넣지 않았어요</li><li>정부24 보조금24에서 우리 동네 출산·육아 혜택 조회</li><li>문의 ${ask(sgg)}</li></ul></div>`;
 }
+// 엑셀(.xlsx) 내보내기: 서식(쉼표·열 너비·머리글 색)을 넣기 위해 ExcelJS를 누를 때만 불러옴. 실패하면 CSV로 대체
+let excelLib=null;
+function loadExcel(){return excelLib||(excelLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=()=>window.ExcelJS?ok(window.ExcelJS):no();s.onerror=()=>{excelLib=null;no();};document.head.appendChild(s);}));}
+async function exportXlsx(btn){if(!lastRows.length)calc();
+  const label=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';
+  try{
+    const ExcelJS=await loadExcel();const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('월별 수령액',{views:[{state:'frozen',xSplit:1,ySplit:1}]});
+    const nC=lastHead.length,sumFrom=nC-3,last=lastRows.length-1;
+    ws.addRow(lastHead);
+    lastRows.forEach(r=>ws.addRow(r.map((c,i)=>i<3?c:Math.round(c*10000))));
+    const thin={style:'thin',color:{argb:'FFCBD5E1'}},border={top:thin,left:thin,bottom:thin,right:thin};
+    const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+    ws.eachRow((row,ri)=>{const isHead=ri===1,isTot=ri===last+2,kind=String(lastRows[ri-2]?.[2]||'');
+      row.height=isHead?34:20;
+      row.eachCell({includeEmpty:true},(cell,ci)=>{cell.border=border;cell.font={name:'맑은 고딕',size:10};
+        if(isHead){cell.fill=fill(ci>sumFrom?'FF0A3A78':'FF002554');cell.font={name:'맑은 고딕',size:10,bold:true,color:{argb:'FFFFFFFF'}};cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};return;}
+        cell.alignment={vertical:'middle',horizontal:ci===1?'center':ci<=3?'left':'right'};
+        if(ci>3)cell.numFmt='#,##0;[Red]-#,##0;"-"';
+        if(isTot){cell.fill=fill('FFE8ECF1');cell.font={name:'맑은 고딕',size:10,bold:true};}
+        else if(kind.includes('소급')||kind.includes('차감'))cell.fill=fill('FFEAF1FB');
+        else if(ci>sumFrom)cell.fill=fill('FFF8FAFC');
+        if(ci===nC)cell.font={...cell.font,bold:true};});});
+    // 열 너비: 한글은 2칸, 그 외 1칸으로 세어 가장 긴 글자에 맞춤
+    const w=s=>[...String(s)].reduce((n,ch)=>n+(/[ㄱ-힝]/.test(ch)?2:1),0);
+    ws.columns.forEach((col,ci)=>{let m=0;col.eachCell({includeEmpty:true},(cell,ri)=>{const v=cell.value;m=Math.max(m,ri===1?w(v):typeof v==='number'?w(v.toLocaleString('ko-KR')):w(v??''));});col.width=Math.min(Math.max(m+3,8),40);});
+    ws.autoFilter={from:{row:1,column:1},to:{row:1,column:nC}};
+    const buf=await wb.xlsx.writeBuffer();
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='출산육아_월별수령액.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }catch(e){exportCsv();}
+  finally{btn.disabled=false;btn.textContent=label;}}
 function exportCsv(){if(!lastRows.length)calc();
   const csv='\uFEFF'+[lastHead.join(','),...lastRows.map(r=>r.map((c,i)=>i<3?`"${c}"`:Math.round(c*10000)).join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='출산육아_월별수령액.csv';a.click();}
