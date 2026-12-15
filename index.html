@@ -104,6 +104,12 @@ tbody tr:hover :is(td,th){background:#f8fafc}
 .tbl.scroll thead tr.type th{top:var(--th1,37px)}
 .tbl.scroll :is(thead,tbody) th:first-child{position:sticky;left:0;z-index:1;box-shadow:inset -1px 0 var(--border)}
 .tbl.scroll thead th:first-child{z-index:3}
+/* 월별 수령액: 기간·아이·구분 3열 고정 (왼쪽 위치는 열 너비를 재서 --c2, --c3에 넣음) */
+:where(#out tbody) td{background:var(--card)}
+#out tr>:nth-child(2),#out tr>:nth-child(3){position:sticky;z-index:1}
+#out tr>:nth-child(2){left:var(--c2,0)}#out tr>:nth-child(3){left:var(--c3,0);box-shadow:inset -1px 0 var(--border)}
+#out thead tr>:nth-child(-n+3){z-index:3}
+#out tr>:first-child{box-shadow:none}
 tr.old :is(td,th){background:#fafbfc}
 tr.settle :is(td,th){background:var(--info-bg);font-weight:600}
 tr.total :is(td,th){background:var(--muted-2);font-weight:700;border-top:2px solid var(--border-strong)}
@@ -579,6 +585,10 @@ function toggleLaw(b){const box=$('lawLinks'),open=box.classList.toggle('hidden'
 // 기준값 칸만 파일에 들어있는 기본값(2026.12 기준)으로 복원
 function resetStd(){document.querySelectorAll('.set input').forEach(i=>{i.value=i.defaultValue;});calc();}
 // 표 접근성: 캡션(숨김), 머리글 scope
+// 표 머리글 높이와 고정 열 위치 계산 (카드를 펼치거나 창 크기가 바뀌면 다시)
+function pinCols(){const r=document.querySelector('#out thead tr');if(!r||!r.offsetHeight)return;const st=$('out').closest('.tbl').style,w=i=>r.children[i].getBoundingClientRect().width;
+  st.setProperty('--th1',r.offsetHeight+'px');st.setProperty('--c2',w(0)+'px');st.setProperty('--c3',w(0)+w(1)+'px');}
+new ResizeObserver(pinCols).observe($('out'));
 function a11yTables(){document.querySelectorAll('table[data-cap]').forEach(t=>{
   if(!t.querySelector('caption')&&t.innerHTML){const c=document.createElement('caption');c.className='sr-only';c.textContent=t.dataset.cap;t.prepend(c);}
   t.querySelectorAll('thead th').forEach(th=>th.scope='col');
@@ -796,7 +806,7 @@ function calc(){
   if(locList.some(x=>x.pf))$('note').textContent+=' ※ 임산부 산후조리비는 바로 입금되는 돈이 아니라, 출산 후 6개월 안에 산후조리원·산후 건강관리 등에 쓴 비용의 증빙을 내면 상한액까지 돌려받는 방식이에요 (표에는 상한액으로 넣음).';
     +(locAfter.length?` 표 기간 이후 지자체 지원 지급 예정: ${locAfter.length>8?`${ymd(locAfter[0].date)} ~ ${ymd(locAfter[locAfter.length-1].date)} ${locAfter.length}회`:locAfter.map(x=>ymd(x.date)+' '+won(x.v)).join(', ')} → 합계 ${won(locAfter.reduce((s,x)=>s+x.v,0))}.`:'');
   a11yTables();
-  {const r1=document.querySelector('#out thead tr');if(r1)$('out').closest('.tbl').style.setProperty('--th1',r1.offsetHeight+'px');}
+  pinCols();
   $('announce').textContent=`계산 완료. 조회 기간 합계 ${won(tot[tot.length-1])} (현금 ${won(tot[tot.length-3])}, 상품권 ${won(tot[tot.length-2])}).`;
   saveState();
 }
@@ -846,7 +856,7 @@ function loadExcel(){return excelLib||(excelLib=new Promise((ok,no)=>{const s=do
 async function exportXlsx(btn){if(!lastRows.length)calc();
   const label=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';
   try{
-    const ExcelJS=await loadExcel();const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('월별 수령액',{views:[{state:'frozen',xSplit:1,ySplit:1}]});
+    const ExcelJS=await loadExcel();const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('월별 수령액',{views:[{state:'frozen',xSplit:3,ySplit:1}]});
     const nC=lastHead.length,sumFrom=nC-3,last=lastRows.length-1;
     ws.addRow(lastHead);
     lastRows.forEach(r=>ws.addRow(r.map((c,i)=>i<3?c:Math.round(c*10000))));
