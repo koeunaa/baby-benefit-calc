@@ -39,6 +39,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 var(--s5);tex
 .card h3.sub3{font-size:14px;margin:0 0 var(--s2);padding:0;border:0;color:var(--fg-2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--s4) var(--s3)}
 .grid.hyn{margin-top:var(--s4)}
+#matInfo{margin-top:var(--s2);font-size:13px}
 .palbtns{display:flex;gap:var(--s2);flex-wrap:wrap}
 #palCnt{margin-top:var(--s2)}#palCnt ul{margin:6px 0 0;padding-left:18px}
 .grid.hyn>div{width:100%;max-width:300px}
@@ -60,9 +61,15 @@ button.sm::after{content:"";position:absolute;inset:-4px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 .row{display:grid;grid-template-columns:1fr 1fr auto;gap:var(--s2);align-items:end;margin-bottom:var(--s2)}
 .hidden{display:none!important}
+.resetb{margin-left:auto;font-size:13px;font-weight:500}
+body.blank #tags,body.blank .card.res{display:none}
 .tags{margin-top:var(--s5)}
 .summ{font-variant-numeric:tabular-nums;display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:0;padding:var(--s4) 0 0;border-top:1px solid var(--border);font-size:14px}
 .summ dt{color:var(--muted-fg);font-weight:500}
+.sgrp{border-top:1px solid var(--border);padding-top:var(--s4)}.sgrp+.sgrp{margin-top:var(--s4)}
+.sgrp .summ{border-top:0;padding-top:0}
+.sgh{border:0!important;padding:0!important;margin:0 0 var(--s3)!important;font-size:15px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
+.sgh::before{content:"";width:4px;height:15px;border-radius:2px;background:currentColor}
 .sched{margin-top:var(--s4);border-top:1px solid var(--border);padding-top:var(--s2)}
 .schedwrap{overflow-x:auto}
 .sched table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -169,7 +176,9 @@ details summary::before{content:none}
 /* ===== 모바일 대응 ===== */
 /* iOS 사파리 date 입력칸이 width:100%를 무시하고 넘치는 문제 */
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
-input::-webkit-date-and-time-value{text-align:left;margin:0}
+input::-webkit-date-and-time-value{text-align:left;margin:0;line-height:42px}
+/* iOS Safari: appearance:none 날짜칸은 글자가 위로 붙음 → 줄높이를 칸 높이(44-테두리2)에 맞춰 세로 가운데 */
+input[type=date],input[type=month]{line-height:42px;padding-top:0;padding-bottom:0}
 .grid>div,.row>div{min-width:0}
 .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 @media (max-width:720px){
@@ -308,7 +317,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 <h1>출산·육아 월별 수령액 계산기</h1>
 
 <div class="card">
-  <h2>내 기본 정보 입력하기</h2>
+  <h2>내 기본 정보 입력하기 <button type="button" class="sm resetb" onclick="resetInputs()">입력값 초기화</button></h2>
   <div class="grid">
     <div><label>시·도</label><select id="sido"></select></div>
     <div><label>시·군·구</label><select id="sgg"></select></div>
@@ -324,12 +333,12 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 </div>
 
 <div class="card" id="leaveCard">
-  <h2>휴가·휴직 기간</h2>
+  <h2>휴가·휴직 기간 <button type="button" class="sm resetb" onclick="resetLeave()">입력값 초기화</button></h2>
   <div class="grid2">
     <div>
       <h3 class="sub3">출산전후휴가 기간</h3>
       <div id="matRows"></div>
-      <button type="button" class="sm" onclick="addRow('mat')">+ 출산휴가 기간 추가</button>
+      <div id="matInfo" class="callout" aria-live="polite"></div>
     </div>
     <div>
       <h3 class="sub3">육아휴직 기간 (여러 개 가능)</h3>
@@ -364,19 +373,19 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
   <button type="button" class="pri" onclick="calc()">계산하기</button>
 </div>
 
-<div class="card">
+<div class="card res">
   <h2>현재 제도 vs 개편 기준</h2>
   <div class="tbl" role="region" aria-label="현재 제도와 개편 기준 비교 표" tabindex="0"><table id="cmpTbl" data-cap="현재 제도와 개편 기준 비교"></table></div>
   <div id="cmpNote" class="callout"></div>
 </div>
 
-<div class="card">
+<div class="card res">
   <h2>소급 정산 내역</h2>
   <p class="note" id="settleSub" style="margin:-8px 0 var(--s3)"></p>
   <div class="tbl" role="region" aria-label="소급 정산 내역 표" tabindex="0"><table id="settleTbl" data-cap="소급 정산 내역"></table></div>
 </div>
 
-<div class="card">
+<div class="card res">
   <div class="hrow">
     <h2 id="results" tabindex="-1">월별 수령액 <small>(단위: 원)</small> <small id="rangeLbl"></small></h2>
     <button type="button" class="sm" onclick="exportXlsx(this)">엑셀로 내보내기</button>
@@ -387,7 +396,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
   <p class="sr-only" id="announce" aria-live="polite"></p>
 </div>
 
-<div class="card">
+<div class="card res">
   <div class="hrow">
     <h2>신청 방법 안내 <small>2026년 12월 기준 · 최종은 각 기관 공고로 확인</small></h2>
     <button type="button" class="sm" aria-expanded="false" aria-controls="lawLinks" onclick="toggleLaw(this)">최신 법령·공고 확인하기</button>
@@ -500,8 +509,20 @@ function fillSido(){$('sido').innerHTML=Object.keys(R).map(k=>`<option${k==='충
 function fillSgg(){$('sgg').innerHTML=R[$('sido').value].split(' ').map(s=>{const p=s.endsWith('*');const n=p?s.slice(0,-1):s;return `<option value="${p?1:0}" data-n="${n}">${n}${p?' (인구감소지역)':''}</option>`}).join('');}
 let seq=0;
 function addRow(kind,s='',e=''){const box=$(kind+'Rows');const div=document.createElement('div');div.className='row';const n=++seq,nm=kind==='mat'?'출산휴가':'육아휴직';
-  div.innerHTML=`<div><label for="${kind}s${n}">시작</label><input type="date" id="${kind}s${n}" name="${kind}s${n}" class="${kind}-s" value="${s}"></div><div><label for="${kind}e${n}">종료</label><input type="date" id="${kind}e${n}" name="${kind}e${n}" class="${kind}-e" value="${e}"></div><button type="button" class="sm" aria-label="${nm} 기간 삭제" onclick="delRow(this)">삭제</button>`;box.appendChild(div);}
+  div.innerHTML=`<div><label for="${kind}s${n}">시작</label><input type="date" id="${kind}s${n}" name="${kind}s${n}" class="${kind}-s" value="${s}"></div><div><label for="${kind}e${n}">종료</label><input type="date" id="${kind}e${n}" name="${kind}e${n}" class="${kind}-e" value="${e}"></div>${kind==='mat'?'':`<button type="button" class="sm" aria-label="${nm} 기간 삭제" onclick="delRow(this)">삭제</button>`}`;box.appendChild(div);}
 // 삭제 후 8초 동안 되돌리기 가능
+// 출산전후휴가 안내: 90일, 출산 후 45일 이상 필수
+function matGuide(){const box=$('matInfo');if(!box)return;
+  box.innerHTML='출산전후휴가는 <b>90일</b>(다태아 120일)이라 <b>시작일만 넣으면 종료일이 자동으로</b> 90일째 날로 채워져요.<br><b class="bad">출산 후 45일(다태아 60일) 이상은 꼭 쉬어야 해요.</b>';
+  const r=matRange();const sEl=document.querySelector('.mat-s'),eEl=document.querySelector('.mat-e');if(!sEl)return;
+  if(!r){sEl.removeAttribute('min');sEl.removeAttribute('max');return;}
+  sEl.min=isoD(r.lo);sEl.max=isoD(r.dob); // 달력: 출산 45일 전 ~ 출산일
+  if(sEl.value){const a=d0(sEl.value);eEl.min=isoD(addD(a,1));eEl.max=isoD(addD(a,89)); // 종료일: 시작 다음 날 ~ 90일째 날
+    if(eEl.value&&d0(eEl.value)<r.need)box.innerHTML+=`<br><span class="bad">· 종료일 ${ymd(d0(eEl.value))}까지는 출산 후 ${Math.max(0,Math.round((d0(eEl.value)-r.dob)/DAY)+1)}일이에요. 45일(${ymd(r.need)})까지는 쉬어야 해요.</span>`;}
+  else{eEl.removeAttribute('max');}}
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+// 출산휴가 가능 범위: 시작 = 출산일-45 ~ 출산일, 종료 = 출산일 포함 45일째 이후 ~ 시작+89
+function matRange(){const dob=d0($('dob').value);if(isNaN(dob))return null;return {dob,lo:addD(dob,-45),need:addD(dob,44)};}
 function delRow(btn){const row=btn.closest('.row'),box=row.parentNode,next=row.nextSibling;row.remove();calc();
   const u=$('undo');u.innerHTML='기간을 삭제했어요. <button type="button" class="sm">되돌리기</button>';u.classList.remove('hidden');clearTimeout(delRow.t);
   u.querySelector('button').onclick=()=>{box.insertBefore(row,next);u.classList.add('hidden');calc();};delRow.t=setTimeout(()=>u.classList.add('hidden'),8000);}
@@ -515,6 +536,16 @@ function saveState(){try{const v={};document.querySelectorAll('input[id],select[
   const so=$('sgg').options[$('sgg').selectedIndex];if(so)v.__sggN=so.dataset.n;
   const rows=k=>[...document.querySelectorAll('#'+k+'Rows .row')].map(r=>[r.querySelector('.'+k+'-s').value,r.querySelector('.'+k+'-e').value]);
   localStorage.setItem(KEY,JSON.stringify({v,mat:rows('mat'),pal:rows('pal')}));}catch(e){}}
+// 기본 정보 카드만 초기화 (지역·출생예정일·순위·어린이집·육아휴직 여부·월급)
+function resetInputs(){if(!confirm('내 기본 정보 입력하기에 입력한 값을 모두 지울까요?'))return;
+  ['dob','dc','pay'].forEach(id=>{$(id).value='';});
+  ['sido','ord','home','leaveYn'].forEach(id=>{$(id).selectedIndex=0;});fillSgg();$('sgg').selectedIndex=0;
+  toggleLeave();toggleDc();calc();saveState();$('dob').focus();}
+// 휴가·휴직 카드만 초기화 (출산휴가·육아휴직 기간, 남편 육아휴직)
+function resetLeave(){if(!confirm('휴가·휴직 기간에 입력한 값을 모두 지울까요?'))return;
+  $('matRows').innerHTML='';$('palRows').innerHTML='';addRow('mat');addRow('pal');$('palCnt').classList.add('hidden');
+  $('hYn').selectedIndex=0;$('hm').value='3';$('hs').value='';$('hpay').value='';$('err').textContent='';
+  toggleH();calc();saveState();document.querySelector('.mat-s').focus();}
 function loadState(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
 function toggleLaw(b){const box=$('lawLinks'),open=box.classList.toggle('hidden')===false;b.setAttribute('aria-expanded',open);}
 // 기준값 칸만 파일에 들어있는 기본값(2026.12 기준)으로 복원
@@ -543,7 +574,8 @@ function calc(){
       const a=d0(sEl.value);if(k==='mat')e.min=isoD(new Date(a.getFullYear(),a.getMonth(),a.getDate()+1));
       if(e.value&&d0(e.value)<=a){e.setAttribute('aria-invalid','true');bad.push((k==='mat'?'출산휴가 ':'육아휴직 ')+(i+1)+'번째');}});});
    if(bad.length)$('err').textContent=`${bad.join(', ')} 기간의 종료일이 시작일과 같거나 앞이에요. 종료일은 시작일보다 뒤 날짜로 골라 주세요 (이 기간은 계산에서 빠져요).`;}
-  const dob=d0($('dob').value);if(isNaN(dob)){markInvalid('dob');$('err2').textContent='출생예정일을 입력해 주세요. 예정일을 모르면 대략적인 날짜를 넣어도 돼요.';return;}
+  matGuide();
+  const dob=d0($('dob').value);document.body.classList.toggle('blank',isNaN(dob));if(isNaN(dob)){markInvalid('dob');$('err2').textContent='출생예정일을 입력해 주세요. 예정일을 모르면 대략적인 날짜를 넣어도 돼요.';return;}
   // 조회 기간 자동: 출생예정일 ~ 1년 6개월. 육아휴직 '예'면 휴가·휴직 기간과 최대 사용 가능일(달력 max)까지 포함
   let qs=dob,qe=new Date(addM(dob,18)-DAY);
   if($('leaveYn').value!=='0'){
@@ -587,14 +619,16 @@ function calc(){
   const locAfter=locList.filter(x=>x.k>maxK);
   renderGuide(sidoName,sggName,isCb,locProgs,oKey);
   const sr=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
-  $('tags').innerHTML=`<dl class="summ">`
-    +sr('지역',`${sidoName} ${sggName} <span class="muted">· ${pref?'인구감소지역 (지방우대)':'일반지역'}</span>`)
+  // 정부 지원(위) / 지자체 지원(아래) 분리
+  $('tags').innerHTML=`<section class="sgrp"><h3 class="sgh">정부 지원</h3><dl class="summ">`
     +sr('현재 지원금',`첫만남이용권 ${won(S.first)} · 부모급여 월 ${won(S.p0)}(0세)/${won(S.p1)}(1세) · 아동수당 월 ${won(S.ch)}`)
     +sr('개편 지원금',`아이맞이지원금 ${won(S.welcome)} · 아동기본수당 월 ${won(S.basic)} · 가정보육 가산금 월 ${won(S.h)}`)
     +(dc?sr('어린이집',`${ymd(dc)} 입소`):'')
-    +sr('지자체 지원',locList.length?`총 ${won(locTotal)}<br><span class="muted">${locProgs.map(pg=>{const a=locList.filter(x=>x.n===pg.n);return a.length?`${pg.n} ${won(a.reduce((s,x)=>s+x.v,0))}`+(a.length>1?` (${a.length}회, ${ymd(a[0].date)}~${ymd(a[a.length-1].date)})`:` (${ymd(a[0].date)})`):''}).filter(Boolean).join(' · ')}</span>`:'<span class="muted">이 지역은 확인된 출산지원금이 없어요</span>')
     +(!retroOK&&!newFromBirth?sr('소급','대상 아님 → 기존 제도 유지'):'')
-    +`</dl>`+schedHtml(locProgs,oKey,dob,sggName);
+    +`</dl></section><section class="sgrp"><h3 class="sgh">지자체 지원</h3><dl class="summ">`
+    +sr('지역',`${sidoName} ${sggName} <span class="muted">· ${pref?'인구감소지역 (지방우대)':'일반지역'}</span>`)
+    +sr('지원금',locList.length?`총 ${won(locTotal)}<br><span class="muted">${locProgs.map(pg=>{const a=locList.filter(x=>x.n===pg.n);return a.length?`${pg.n} ${won(a.reduce((s,x)=>s+x.v,0))}`+(a.length>1?` (${a.length}회, ${ymd(a[0].date)}~${ymd(a[a.length-1].date)})`:` (${ymd(a[0].date)})`):''}).filter(Boolean).join(' · ')}</span>`:'<span class="muted">이 지역은 확인된 출산지원금이 없어요</span>')
+    +`</dl>`+schedHtml(locProgs,oKey,dob,sggName)+`</section>`;
 
   // 휴가·휴직 급여: 휴직 시작일 기준 '휴직 월' 단위로 계산 (온전한 달 = 월 급여 그대로, 마지막 자투리 달만 일할)
   // 각 휴직 월의 급여는 그 휴직 월이 시작하는 표 행에 넣음
@@ -849,9 +883,19 @@ if(!(saved&&saved.v&&+saved.v.hm>0))$('hm').value='3';
 toggleH();toggleLeave();toggleDc();
 $('hm').addEventListener('change',()=>{toggleH();calc();});
 $('hYn').addEventListener('change',()=>{toggleH();calc();});
-if(saved&&saved.mat){saved.mat.forEach(r=>addRow('mat',r[0],r[1]));saved.pal.forEach(r=>addRow('pal',r[0],r[1]));}
+if(saved&&saved.mat){addRow('mat',...(saved.mat[0]||['','']));saved.pal.forEach(r=>addRow('pal',r[0],r[1]));}
 else{addRow('mat','2027-04-09','2027-07-07');addRow('pal','2027-03-09','2027-04-08');addRow('pal','2027-07-08','2028-12-07');}
 enhanceForm();
+// 출산휴가 시작일을 넣으면 종료일 = 시작일 + 90일째 날로 자동 입력
+document.addEventListener('change',e=>{const t=e.target,r=matRange();
+  if(t.matches('.mat-s')&&t.value){let a=d0(t.value);
+    if(r&&(a<r.lo||a>r.dob)){const fix=a<r.lo?r.lo:r.dob;
+      alert(`출산전후휴가 시작일은 ${ymd(r.lo)} ~ ${ymd(r.dob)} 사이여야 해요.\n(출산 후 45일 이상 쉬어야 하고, 출산일 전에 시작해야 해요)\n\n시작일을 ${ymd(fix)}로 바꿨어요.`);
+      a=fix;t.value=isoD(fix);}
+    t.closest('.row').querySelector('.mat-e').value=isoD(addD(a,89));}
+  if(t.matches('.mat-e')&&t.value&&t.min&&t.max&&(t.value<t.min||t.value>t.max)){
+    const fix=t.value<t.min?t.min:t.max;alert(`출산전후휴가 종료일은 ${t.min.replace(/-/g,'.')} ~ ${t.max.replace(/-/g,'.')} 사이만 고를 수 있어요.\n(시작일 다음 날부터 최대 90일까지)\n\n종료일을 ${fix.replace(/-/g,'.')}로 바꿨어요.`);t.value=fix;}
+  if(t.matches('.mat-s,.mat-e,#dob'))matGuide();});
 document.addEventListener('change',e=>{if(e.target.matches('input,select'))saveState();});
 calc();
 </script>
